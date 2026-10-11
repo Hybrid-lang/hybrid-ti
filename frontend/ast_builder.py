@@ -273,7 +273,23 @@ class Parser:
                             if nnxt.type == TokenType.EQ:
                                 self.consume()
                                 v = self.parse_expr()
+                            elif nnxt.type == TokenType.NEWLINE:
+                                pass
+                            else:
+                                self.reporter.error(
+                                    "E02012",
+                                    (),
+                                    self.line,
+                                    self.col
+                                )
                             node = Variable(start_line, start_col, kind, name, v)
+                        else:
+                            self.reporter.error(
+                                "E02011",
+                                (nxt.value,),
+                                self.line,
+                                self.col
+                            )
                     else:
                         self.reporter.error(
                             "E02010",

@@ -51,6 +51,8 @@ class Reporter:
                 return E02009
             case "E02010":
                 return E02010
+            case "E02011":
+                return E02011
     # ---------- 便捷方法：快速添加上下文错误 ----------
     def error(self, code, msg, line, col):
         self.__add(Diagnostic(self.code_class(code), msg, self.file, line, col, self.source))

@@ -231,7 +231,7 @@ class Lexer:
                 else:
                     self.reporter.error(
                         "E01001",
-                        (ch),
+                        (ch,),
                         start_line,
                         start_col
                     )
@@ -243,7 +243,7 @@ class Lexer:
                 else:
                     self.reporter.error(
                         "E01001",
-                        (ch),
+                        (ch,),
                         start_line,
                         start_col
                     )
@@ -256,7 +256,7 @@ class Lexer:
                 else:
                     self.reporter.error(
                         "E01001",
-                        (ch),
+                        (ch,),
                         start_line,
                         start_col
                     )
@@ -269,14 +269,14 @@ class Lexer:
                 else:
                     self.reporter.error(
                         "E01001",
-                        (ch),
+                        (ch,),
                         start_line,
                         start_col
                     )
 
             else:
                 self.consume()
-                if len(self.tokens) != 0 and self.tokens[-1].type == TokenType.NUM:
+                if len(self.tokens) != 0 and ch == "." and self.tokens[-1].type == TokenType.NUM:
                     self.reporter.error(
                         "E01002",
                         (),
@@ -286,21 +286,19 @@ class Lexer:
                 elif ch != "_" and ch in string.punctuation:
                     self.reporter.error(
                         "E01001",
-                        (ch),
+                        (ch,),
                         start_line,
                         start_col
                     )
                 else:
-                    i = 50
                     s = ch
-                    while i:
+                    while True:
                         ch = self.peek()
                         if ch is None or ch == "\n" or ch == " " or ch != "_" and ch in string.punctuation:
                             break
                         else:
                             self.consume()
                             s += ch
-                        i -=1
                     self.emit(TokenType.IDENT, start_line, start_col, s)
 
         for i in range(self.indent_stack[-1]):

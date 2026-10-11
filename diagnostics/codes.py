@@ -9,7 +9,14 @@ xxx：具体错误
 E00xxx：意外的错误
 E01xxx：词法错误
 E02xxx：语法错误
-E03xxx：
+E03xxx：语义错误
+E04xxx：类型错误
+E05xxx：模块错误
+E06xxx：配置与条件编译错误
+E07xxx：输入输出与资源错误
+E08xxx：运行时错误
+E09xxx：安全错误
+E10xxx：弃用与兼容性错误
 """
 from dataclasses import dataclass
 
@@ -52,5 +59,9 @@ E02007 = ErrorCode("E02007", "binary operator missing right operand")
 E02008 = ErrorCode("E02008", "extra indentation")
 # 定义变量时缺少变量名称
 E02009 = ErrorCode("E02009", "missing variable name when defining the variable")
-# 无效的变量名
-E02010 = ErrorCode("E02010", "invalid variable name")
+# 变量名应为标识符
+E02010 = ErrorCode("E02010", "variable name should be identifier")
+# 关键字 “{}” 不应作为变量名
+E02011 = ErrorCode("E02011", "keyword \"{}\" should not be used as a variable name")
+#
+E02012 = ErrorCode("E02012", "")
