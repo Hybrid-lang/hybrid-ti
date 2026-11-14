@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 # Hybrid Toy Interpreter
 import argparse, sys
 

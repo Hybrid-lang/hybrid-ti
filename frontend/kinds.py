@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 from enum import IntEnum, auto
 
 class TokenType(IntEnum):

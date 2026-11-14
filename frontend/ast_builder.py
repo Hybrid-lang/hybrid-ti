@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 from dataclasses import dataclass
 from copy import deepcopy
 from .kinds import TokenType
@@ -270,18 +270,25 @@ class Parser:
                             name = nxt.value
                             nnxt = self.peek()
                             v = None
-                            if nnxt.type == TokenType.EQ:
-                                self.consume()
+                            self.consume()
+                            if nnxt is None:
+                                pass
+                            elif nnxt.type == TokenType.EQ:
                                 v = self.parse_expr()
                             elif nnxt.type == TokenType.NEWLINE:
                                 pass
                             else:
-                                self.reporter.error(
-                                    "E02012",
-                                    (),
-                                    self.line,
-                                    self.col
-                                )
+                                while True:
+                                    self.reporter.error(
+                                        "E02012",
+                                        (),
+                                        self.line,
+                                        self.col
+                                    )
+                                    rub = self.peek()
+                                    if rub is None or rub.type == TokenType.NEWLINE:
+                                        break
+                                    self.consume()
                             node = Variable(start_line, start_col, kind, name, v)
                         else:
                             self.reporter.error(

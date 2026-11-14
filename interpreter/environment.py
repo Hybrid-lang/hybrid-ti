@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 # TODO: 这些代码完全不要用，需要自己理解，这只是参考！！！
 class Env:
     def __init__(self, parent=None):

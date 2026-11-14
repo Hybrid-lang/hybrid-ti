@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 # diagnostics/reporter.py
 import sys
 from typing import List
@@ -53,6 +53,8 @@ class Reporter:
                 return E02010
             case "E02011":
                 return E02011
+            case "E02012":
+                return E02012
     # ---------- 便捷方法：快速添加上下文错误 ----------
     def error(self, code, msg, line, col):
         self.__add(Diagnostic(self.code_class(code), msg, self.file, line, col, self.source))

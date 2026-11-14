@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 """
 错误码格式：E(W)XXxxx
 E：错误
@@ -63,5 +63,5 @@ E02009 = ErrorCode("E02009", "missing variable name when defining the variable")
 E02010 = ErrorCode("E02010", "variable name should be identifier")
 # 关键字 “{}” 不应作为变量名
 E02011 = ErrorCode("E02011", "keyword \"{}\" should not be used as a variable name")
-#
-E02012 = ErrorCode("E02012", "")
+# 定义变量时出现意外的token
+E02012 = ErrorCode("E02012", "extra token when defining the variable")

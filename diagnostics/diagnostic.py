@@ -1,4 +1,4 @@
-# -*-encoding=utf-8-*-
+# -*- coding=utf-8 -*-
 # diagnostics/diagnostic.py
 import io
 from dataclasses import dataclass
