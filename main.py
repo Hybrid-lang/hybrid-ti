@@ -2,6 +2,7 @@
 # Hybrid Toy Interpreter
 import argparse, sys
 
+# 命令行运行 参数
 parser = argparse.ArgumentParser(description='hybrid-ti')
 parser.add_argument('path', type=str, help='file path')
 args = parser.parse_args()
@@ -10,6 +11,7 @@ from frontend import clean_notation, Lexer, Parser
 from diagnostics import Reporter
 from interpreter import Runner
 
+# 更美观的调试
 from pprint import *
 
 code = ""
@@ -21,10 +23,12 @@ f.close()
 if code == "":
     sys.exit(0)
 
+# 清除代码中的注释
 cleaned = clean_notation(code)
 
 reporter = Reporter(args.path, code)
 lexer = Lexer(cleaned, reporter)
+# 分词
 lexer.tokenize()
 
 # 清理后源码
@@ -36,6 +40,7 @@ print(tokens)
 reporter.emit_all()
 
 parser = Parser(tokens, reporter)
+# 生成AST
 parser.build_ast()
 
 # 输出AST
