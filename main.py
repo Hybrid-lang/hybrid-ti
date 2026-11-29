@@ -7,7 +7,7 @@ parser = argparse.ArgumentParser(description='hybrid-ti')
 parser.add_argument('path', type=str, help='file path')
 args = parser.parse_args()
 
-from frontend import clean_notation, Lexer, Parser
+from frontend import Lexer, Parser
 from diagnostics import Reporter
 from interpreter import Runner
 
@@ -23,22 +23,21 @@ f.close()
 if code == "":
     sys.exit(0)
 
-# 清除代码中的注释
-cleaned = clean_notation(code)
+# 源码
+print(code)
 
+# 错误报告器实例
 reporter = Reporter(args.path, code)
-lexer = Lexer(cleaned, reporter)
+lexer = Lexer(code, reporter)
 # 分词
 lexer.tokenize()
-
-# 清理后源码
-print(cleaned)
 
 # 拆分后token
 tokens = lexer.tokens
 print(tokens)
 reporter.emit_all()
 
+'''
 parser = Parser(tokens, reporter)
 # 生成AST
 parser.build_ast()
@@ -48,6 +47,7 @@ ast = parser.ast
 pprint(ast)
 # pprint(reporter.diagnostics)
 reporter.emit_all()
+'''
 
 #runner = Runner(ast, reporter)
 #reporter.emit_all()

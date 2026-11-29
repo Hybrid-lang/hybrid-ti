@@ -1,6 +1,7 @@
 # -*- coding=utf-8 -*-
 from enum import IntEnum, auto
 
+# 一些奇妙的小类型
 class TokenType(IntEnum):
     NULL = 0
     INDENT = auto()

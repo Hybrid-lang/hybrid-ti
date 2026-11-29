@@ -2,7 +2,7 @@
 import string
 from .kinds import TokenType
 
-# 容器用带 __slots__ 的类（兼顾可读性与内存）
+# 定义一个用于表示词法分析结果的类 使用__slots__以提高内存效率
 class Token:
     __slots__ = ('type', 'value', 'line', 'col')
 
@@ -18,9 +18,9 @@ class Token:
         else:
             return f"Token({self.type.name}, {self.line}:{self.col})"
 
-
+# 分词器 接受一个代码原文和一个错误报告实例
 class Lexer:
-    __slots__ = ("code", "__len", "pos", "line", "col", "tokens", "indent_stack", "paren_depth", "reporter")
+    __slots__ = ("code", "__len", "pos", "line", "notation", "col", "tokens", "indent_stack", "paren_depth", "reporter")
 
     def __init__(self, code, reporter):
         self.code = code
@@ -28,16 +28,22 @@ class Lexer:
         self.pos = 0
         self.line = 1
         self.col = 1
+        self.notation = False
+        # 分词结果
         self.tokens = []
 
+        # 缩进栈
         self.indent_stack = [0]
+        # 括号深度
         self.paren_depth = 0
 
         self.reporter = reporter
 
+    # 偷看当前字符
     def peek(self):
         return self.code[self.pos] if self.pos < self.__len else None
 
+    # 吃掉当前字符
     def consume(self):
         ch = self.peek()
 
@@ -54,9 +60,10 @@ class Lexer:
 
         return ch
 
+    # 处理缩进 统计行首的空格和Tab 并转换为缩进级别
     def consume_indent(self, line, col):
         """
-        统计行首的缩进，并换算成抽象的缩进级别（整数）。
+        统计连续的空格和Tab，并转换为缩进级别。
         返回的级别用于和 indent_stack 栈顶比较。
         """
         spaces = 0
@@ -74,7 +81,7 @@ class Lexer:
             else:
                 break
 
-        # 2. 检查致命错误：混用空格和 Tab（工业级语言必须禁止）
+        # 2. 检查致命错误：混用空格和 Tab
         if spaces > 0 and tabs > 0:
             self.reporter.error(
                 "E02001",
@@ -84,7 +91,7 @@ class Lexer:
             )
             # raise TabError("缩进中混用了 Tab 和空格，这是不允许的")
 
-        # 3. 换算为级别
+        # 3. 换算为缩进级别
         if tabs > 0:
             # 每个 Tab 代表一级缩进
             return tabs
@@ -104,27 +111,47 @@ class Lexer:
                 # raise IndentationError(f"缩进使用了 {spaces} 个空格，不是 4 的倍数")
             return spaces // 4
 
+    # 发射一个成型的token
     def emit(self, type_, line, col, value=None):
         token = Token(type_, line, col, value)
         self.tokens.append(token)
 
+    # 分词器主体
     def tokenize(self):
         while self.peek() is not None:
             start_line, start_col = self.line, self.col
             ch = self.peek()
 
-            if ch == "\n" or ch == " " or ch == "\t":
+            # 注释
+            # TODO:需要查看这里是如何误打误撞不允许cpp格式的跨行注释的
+            if self.notation:
+                if self.code[self.pos - 1: self.pos + 1] == "##":
+                    self.consume()
+                    self.notation = False
+                self.consume()
+            elif ch == "#":
+                self.consume()
+                if self.code[self.pos - 1: self.pos + 1] == "##":
+                    self.consume()
+                    self.notation = True
+                else:
+                    while self.peek() is not None and self.peek() != "\n":
+                        self.consume()
+            # 换行和缩进处理分支
+            elif ch == "\n" or ch == " " or ch == "\t":
+                # 特判 是不是一行的开头且不在括号里
                 if (self.pos == 0 or ch == "\n") and self.paren_depth == 0:
 
                 #if self.pos == 0 or ch == "\n":
                     #if self.paren_depth == 0:
+                    # 单独处理换行
                     if ch == "\n":
                         self.consume()
                         self.emit(TokenType.NEWLINE, start_line, start_col)
 
                         start_line += 1
                         start_col = 1
-
+                    # 处理缩进
                     level = self.consume_indent(start_line, start_col)
                     now = self.indent_stack[-1]
                     if level > now:
@@ -137,6 +164,7 @@ class Lexer:
                         self.indent_stack.pop()
                     else:
                         pass
+                # 其余空格直接吃掉
                 else:
                     self.consume()
 
