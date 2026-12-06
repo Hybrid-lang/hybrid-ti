@@ -123,18 +123,20 @@ class Lexer:
             ch = self.peek()
 
             # 注释
-            # TODO:需要查看这里是如何误打误撞不允许cpp格式的跨行注释的
             if self.notation:
-                if self.code[self.pos - 1: self.pos + 1] == "##":
+                self.consume()
+                if self.code[self.pos - 1 : self.pos + 1] == "##":
                     self.consume()
                     self.notation = False
-                self.consume()
+                    if self.peek() != "\n":
+                        pass
             elif ch == "#":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "##":
+                if self.peek() == "#":
                     self.consume()
                     self.notation = True
                 else:
+                    # 吃到行尾
                     while self.peek() is not None and self.peek() != "\n":
                         self.consume()
             # 换行和缩进处理分支

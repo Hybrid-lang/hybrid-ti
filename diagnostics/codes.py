@@ -65,3 +65,5 @@ E02010 = ErrorCode("E02010", "variable name should be identifier")
 E02011 = ErrorCode("E02011", "keyword \"{}\" should not be used as a variable name")
 # 定义变量时出现意外的token
 E02012 = ErrorCode("E02012", "extra token when defining the variable")
+# 多行注释后不换行
+E02013 = ErrorCode("E02013", "")
