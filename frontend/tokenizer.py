@@ -128,8 +128,14 @@ class Lexer:
                 if self.code[self.pos - 1 : self.pos + 1] == "##":
                     self.consume()
                     self.notation = False
-                    if self.peek() != "\n":
-                        pass
+                    # 保证多行注释之后要么文件结束要么是有换行
+                    if self.peek() != "\n" and self.peek() is not None:
+                        self.reporter.error(
+                            "E02013",
+                            (),
+                            self.line,
+                            self.col
+                        )
             elif ch == "#":
                 self.consume()
                 if self.peek() == "#":
@@ -211,7 +217,7 @@ class Lexer:
 
             elif ch == "*":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "**":
+                if self.peek() == "*":
                     self.consume()
                     self.emit(TokenType.STAR_STAR, start_line, start_col)
                 else:
@@ -219,7 +225,7 @@ class Lexer:
 
             elif ch == "/":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "//":
+                if self.peek() == "/":
                     self.consume()
                     self.emit(TokenType.SLASH_SLASH, start_line, start_col)
                 else:
@@ -231,7 +237,7 @@ class Lexer:
 
             elif ch == "=":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "==":
+                if self.peek() == "=":
                     self.consume()
                     self.emit(TokenType.EQ_EQ, start_line, start_col)
                 else:
@@ -239,7 +245,7 @@ class Lexer:
 
             elif ch == ">":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == ">=":
+                if self.peek() == "=":
                     self.consume()
                     self.emit(TokenType.GT_EQ, start_line, start_col)
                 else:
@@ -247,7 +253,7 @@ class Lexer:
 
             elif ch == "<":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "<=":
+                if self.peek() == "=":
                     self.consume()
                     self.emit(TokenType.LT_EQ, start_line, start_col)
                 else:
@@ -255,7 +261,7 @@ class Lexer:
 
             elif ch == "!":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "!=":
+                if self.peek() == "=":
                     self.consume()
                     self.emit(TokenType.BANG_EQ, start_line, start_col)
                 else:
@@ -267,7 +273,7 @@ class Lexer:
                     )
             elif ch == "&":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "&&":
+                if self.peek() == "&":
                     self.consume()
                     self.emit(TokenType.AMP_AMP, start_line, start_col)
                 else:
@@ -280,7 +286,7 @@ class Lexer:
 
             elif ch == "|":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "||":
+                if self.peek() == "|":
                     self.consume()
                     self.emit(TokenType.PIPE_PIPE, start_line, start_col)
                 else:
@@ -293,7 +299,7 @@ class Lexer:
 
             elif ch == "~":
                 self.consume()
-                if self.code[self.pos - 1: self.pos + 1] == "~~":
+                if self.peek() == "~":
                     self.consume()
                     self.emit(TokenType.TILDE_TILDE, start_line, start_col)
                 else:
