@@ -1,8 +1,8 @@
 # -*- coding=utf-8 -*-
 from dataclasses import dataclass
-from copy import deepcopy
 from .kinds import TokenType
 
+# 一些AST节点
 @dataclass(slots=True)
 class AstNode:
     line: int
@@ -42,12 +42,13 @@ class Variable(AstNode):
     value: AstNode | None
 
 class Parser:
-    __slots__ = ("pos", "tokens", "__len", "prec", "line", "col", "ast", "reporter")
+    __slots__ = ("pos", "tokens", "__len", "prec", "prefix_prec", "line", "col", "ast", "reporter")
 
     def __init__(self, tokens, reporter):
         self.pos = 0
         self.tokens = tokens
         self.__len = len(tokens)
+        # 操作符抓住它右边的操作数的力度
         self.prec = {
             TokenType.PIPE_PIPE: 1,
             TokenType.AMP_AMP: 2,
@@ -66,6 +67,7 @@ class Parser:
             TokenType.PERCENT: 30,
             TokenType.STAR_STAR: 50
         }
+        self.prefix_prec = 40
         self.line = tokens[0].line
         self.col = tokens[0].col
         self.ast = Root(1, 1, [])
@@ -79,9 +81,11 @@ class Parser:
         #    else:
         #        tmp.append(i)
 
+    # 偷看当前token
     def peek(self):
         return self.tokens[self.pos] if self.pos < self.__len else None
 
+    # 吃掉当前token
     def consume(self):
         token = self.peek()
 
@@ -94,11 +98,12 @@ class Parser:
         self.col = token.col
 
         return token
-
+    # Pratt表达式解析
     def pratt_expr(self, min_prec=0):
         if self.peek() is None:
-            return
+            return None
 
+        # 单目运算
         if self.peek().type in (TokenType.PLUS, TokenType.MINUS, TokenType.TILDE_TILDE):
             match self.peek().type:
                 case TokenType.PLUS:
@@ -109,7 +114,7 @@ class Parser:
                     op = "~~"
             self.consume()
             start_line, start_col = self.line, self.col
-            right = self.pratt_expr(40)
+            right = self.pratt_expr(self.prefix_prec)
             left = UnaryExpr(start_line, start_col, op, right)
         else:
             left = self.parse_primary()
@@ -164,6 +169,7 @@ class Parser:
 
         return left
 
+    # 原子表达式
     def parse_primary(self):
         token = self.peek()
 

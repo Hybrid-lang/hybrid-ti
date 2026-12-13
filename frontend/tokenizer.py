@@ -337,6 +337,7 @@ class Lexer:
                             s += ch
                     self.emit(TokenType.IDENT, start_line, start_col, s)
 
+        # 处理剩余的缩进
         for i in range(self.indent_stack[-1]):
             self.emit(TokenType.DEDENT, self.line + 1, 1)
 

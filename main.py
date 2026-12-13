@@ -24,7 +24,10 @@ if code == "":
     sys.exit(0)
 
 # 源码
+print("="*15+" source "+"="*15)
 print(code)
+print("="*38)
+print()
 
 # 错误报告器实例
 reporter = Reporter(args.path, code)
@@ -34,20 +37,23 @@ lexer.tokenize()
 
 # 拆分后token
 tokens = lexer.tokens
+print("="*15+" token "+"="*16)
 print(tokens)
 reporter.emit_all()
+print("="*38)
+print()
 
-'''
 parser = Parser(tokens, reporter)
 # 生成AST
 parser.build_ast()
 
 # 输出AST
 ast = parser.ast
+print("="*15+" ast "+"="*18)
 pprint(ast)
-# pprint(reporter.diagnostics)
 reporter.emit_all()
-'''
+print("="*38)
+print()
 
 #runner = Runner(ast, reporter)
 #reporter.emit_all()
