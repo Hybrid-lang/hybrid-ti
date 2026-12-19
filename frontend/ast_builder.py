@@ -50,22 +50,22 @@ class Parser:
         self.__len = len(tokens)
         # 操作符抓住它右边的操作数的力度
         self.prec = {
-            TokenType.PIPE_PIPE: 1,
-            TokenType.AMP_AMP: 2,
-            TokenType.TILDE_TILDE: 3,
-            TokenType.EQ_EQ: 10,
-            TokenType.BANG_EQ: 10,
-            TokenType.GT: 10,
-            TokenType.LT: 10,
-            TokenType.GT_EQ: 10,
-            TokenType.LT_EQ: 10,
-            TokenType.PLUS: 20,
-            TokenType.MINUS: 20,
-            TokenType.STAR: 30,
-            TokenType.SLASH: 30,
-            TokenType.SLASH_SLASH: 30,
-            TokenType.PERCENT: 30,
-            TokenType.STAR_STAR: 50
+            TokenType.PIPE_PIPE: 1,         # ||
+            TokenType.AMP_AMP: 2,           # &&
+            TokenType.TILDE_TILDE: 3,       # ~~
+            TokenType.EQ_EQ: 10,            # ==
+            TokenType.BANG_EQ: 10,          # !=
+            TokenType.GT: 10,               # >
+            TokenType.LT: 10,               # <
+            TokenType.GT_EQ: 10,            # >=
+            TokenType.LT_EQ: 10,            # <=
+            TokenType.PLUS: 20,             # +
+            TokenType.MINUS: 20,            # -
+            TokenType.STAR: 30,             # *
+            TokenType.SLASH: 30,            # /
+            TokenType.SLASH_SLASH: 30,      # //
+            TokenType.PERCENT: 30,          # %
+            TokenType.STAR_STAR: 50         # **
         }
         self.prefix_prec = 40
         self.line = tokens[0].line
@@ -94,8 +94,13 @@ class Parser:
 
         self.pos += 1
 
-        self.line = token.line
-        self.col = token.col
+        now = self.peek()
+        if now is not None:
+            self.line = now.line
+            self.col = now.col
+        else:
+            self.line = None
+            self.col = None
 
         return token
     # Pratt表达式解析
@@ -112,8 +117,8 @@ class Parser:
                     op = "-"
                 case TokenType.TILDE_TILDE:
                     op = "~~"
-            self.consume()
             start_line, start_col = self.line, self.col
+            self.consume()
             right = self.pratt_expr(self.prefix_prec)
             left = UnaryExpr(start_line, start_col, op, right)
         else:
@@ -121,15 +126,17 @@ class Parser:
 
         while True:
             token = self.peek()
+            start_line, start_col = self.line, self.col
 
+            # 后面没有了
             if token is None or token.type not in self.prec:
                 break
 
+            # 抢不过了，
             if self.prec[token.type] < min_prec:
                 break
 
             self.consume()
-            start_line, start_col = self.line, self.col
             prec = self.prec[token.type]
             next_prec = prec + 1 if token.type != TokenType.STAR_STAR else prec
             right = self.pratt_expr(next_prec)
@@ -172,13 +179,15 @@ class Parser:
     # 原子表达式
     def parse_primary(self):
         token = self.peek()
+        start_line, start_col = self.line, self.col
 
+        # 区分flt和int
         if token.type == TokenType.NUM:
             self.consume()
             if "." in token.value:
-                return FltLit(self.line, self.col, token.value)
+                return FltLit(start_line, start_col, token.value)
             else:
-                return IntLit(self.line, self.col, token.value)
+                return IntLit(start_line, start_col, token.value)
         elif token.type == TokenType.LPAREN:
             self.consume()
             node = self.pratt_expr(0)
@@ -194,6 +203,8 @@ class Parser:
         elif token.type == TokenType.IDENT:
             self.consume()
             return VarExpr(self.line, self.col, token.value)
+
+        return None
 
     def parse_expr(self):
         node = self.pratt_expr()
@@ -318,9 +329,11 @@ class Parser:
                         self.col
                     )
 
+            # 忽略空行
             elif token.type == TokenType.NEWLINE:
                 self.consume()
 
+            # 表达式兜底
             else:
                 node = self.parse_expr()
 
