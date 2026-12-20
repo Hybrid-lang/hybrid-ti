@@ -1,5 +1,14 @@
 # -*- coding=utf-8 -*-
 # diagnostics/reporter.py
+"""
+报错方式
+Reporter.error(
+    "错误码",
+    (参数),
+    行,
+    列
+)
+"""
 import sys
 from typing import List
 from unittest import case
@@ -57,6 +66,10 @@ class Reporter:
                 return E02012
             case "E02013":
                 return E02013
+            case "E02014":
+                return E02014
+            case "E02015":
+                return E02015
     # ---------- 便捷方法：快速添加上下文错误 ----------
     def error(self, code, msg, line, col):
         self.__add(Diagnostic(self.code_class(code), msg, self.file, line, col, self.source))

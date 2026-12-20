@@ -67,3 +67,7 @@ E02011 = ErrorCode("E02011", "keyword \"{}\" should not be used as a variable na
 E02012 = ErrorCode("E02012", "extra token when defining the variable")
 # 多行注释后缺少换行符
 E02013 = ErrorCode("E02013", "missing line break after multiple lines of comments")
+# 表达式开头出现意外的字符
+E02014 = ErrorCode("E02014", "unexpected character appears at the beginning of the expression")
+# 表达式中出现意外的字符
+E02015 = ErrorCode("E02015", "unexpected character appears in the expression")
