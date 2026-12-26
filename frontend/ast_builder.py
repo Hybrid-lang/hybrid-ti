@@ -134,6 +134,8 @@ class Parser:
         else:
             return IntLit(token.line, token.col, token.value)
     def nud_lparen(self):
+        # TODO
+        print("memememememememememememememe")
         token = self.peek()
         self.consume()
         node = self.pratt_expr(0)
@@ -148,6 +150,7 @@ class Parser:
             while self.consume() is not None and self.consume().type != TokenType.NEWLINE:
                 pass
         else:
+            # TODO
             self.consume()
         return node
     def nud_ident(self):
@@ -277,7 +280,7 @@ class Parser:
 
         # 当前运算符和上一个运算符进行绑定力的比拼
         while True:
-            if self.peek() is None:
+            if self.peek() is None or self.peek().type == TokenType.NEWLINE:
                 break
             elif self.peek().type in self.led:
                 if self.lbp[self.peek().type] > rbp:
@@ -285,12 +288,16 @@ class Parser:
                 else:
                     break
             else:
+                # 错误的符号会抛弃一行
                 self.reporter.error(
                     "E02015",
                     (),
                     self.line,
                     self.col
                 )
+                while self.consume() is not None and self.consume().type != TokenType.NEWLINE:
+                    pass
+                return None
         return left
 
     def parse_expr(self):

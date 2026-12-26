@@ -33,23 +33,22 @@ print()
 reporter = Reporter(args.path, code)
 lexer = Lexer(code, reporter)
 # 分词
+print("="*15+" token "+"="*16)
 lexer.tokenize()
 
 # 拆分后token
 tokens = lexer.tokens
-print("="*15+" token "+"="*16)
 print(tokens)
 reporter.emit_all()
 print("="*38)
 print()
 
+print("="*15+" ast "+"="*18)
 parser = Parser(tokens, reporter)
 # 生成AST
 parser.build_ast()
-
 # 输出AST
 ast = parser.ast
-print("="*15+" ast "+"="*18)
 pprint(ast)
 reporter.emit_all()
 print("="*38)
