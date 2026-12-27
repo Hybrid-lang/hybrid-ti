@@ -71,3 +71,5 @@ E02013 = ErrorCode("E02013", "missing line break after multiple lines of comment
 E02014 = ErrorCode("E02014", "unexpected character appears at the beginning of the expression")
 # 表达式中出现意外的字符
 E02015 = ErrorCode("E02015", "unexpected character appears in the expression")
+# 定义变量并初始化时等号后需要有一个表达式
+E02016 = ErrorCode("E02016", "when defining a variable and initializing it, there needs to be an expression after the equal sign")

@@ -314,6 +314,7 @@ class Parser:
                     token.line,
                     token.col
                 )
+                self.skip_line()
 
         return node
 
@@ -370,38 +371,48 @@ class Parser:
             # 变量
             if token.type == TokenType.IDENT and token.value in types:
                 kind = token.value
-                self.consume()
                 start_line, start_col = self.line, self.col
+                self.consume()
                 # if self.pos + 1 < self.__len:
 
                 nxt = self.peek()
                 # 是否有变量名
                 if nxt is not None:
-                    self.consume()
+                    # 变量名是不是标识符
                     if nxt.type == TokenType.IDENT:
+                        # 要求变量名不属于类型名
                         if nxt.value not in types:
+                            self.consume()
+                            # 变量名
                             name = nxt.value
                             nxt_nxt = self.peek()
                             v = None
-                            self.consume()
+                            # 看有没有等于号
                             if nxt_nxt is None:
                                 pass
                             elif nxt_nxt.type == TokenType.EQ:
+                                self.consume()
                                 v = self.parse_expr()
-                            elif nxt_nxt.type == TokenType.NEWLINE:
-                                pass
-                            else:
-                                while True:
+                                if v is None:
+                                    # 赋值为空时报错
                                     self.reporter.error(
-                                        "E02012",
+                                        "E02016",
                                         (),
-                                        self.line,
-                                        self.col
+                                        nxt_nxt.line,
+                                        nxt_nxt.col
                                     )
-                                    rub = self.peek()
-                                    if rub is None or rub.type == TokenType.NEWLINE:
-                                        break
-                                    self.consume()
+                                    self.skip_line()
+                            elif nxt_nxt.type == TokenType.NEWLINE:
+                                self.consume()
+                            else:
+                                # 报错第一个字符，然后剩下的抛弃
+                                self.reporter.error(
+                                    "E02012",
+                                    (),
+                                    self.line,
+                                    self.col
+                                )
+                                self.skip_line()
                             node = Variable(start_line, start_col, kind, name, v)
                         else:
                             self.reporter.error(
@@ -410,6 +421,7 @@ class Parser:
                                 self.line,
                                 self.col
                             )
+                            self.skip_line()
                     else:
                         self.reporter.error(
                             "E02010",
@@ -417,13 +429,15 @@ class Parser:
                             self.line,
                             self.col
                         )
+                        self.skip_line()
                 else:
                     self.reporter.error(
                         "E02009",
                         (),
-                        self.line,
-                        self.col
+                        start_line,
+                        start_col
                     )
+                    self.skip_line()
 
             # 忽略空行
             elif token.type == TokenType.NEWLINE:

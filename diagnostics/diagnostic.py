@@ -11,8 +11,8 @@ class Diagnostic:
     code: ErrorCode          # 使用上面定义的 E001 等
     msg: str             # 具体的错误描述
     file: str
-    line: str
-    col: str
+    line: int
+    col: int
     source: str
 
     def read_contest(self):

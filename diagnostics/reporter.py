@@ -68,6 +68,8 @@ class Reporter:
                 return E02014
             case "E02015":
                 return E02015
+            case "E02016":
+                return E02016
         return None
     # ---------- 便捷方法：快速添加上下文错误 ----------
     def error(self, code, msg, line, col):
