@@ -11,10 +11,8 @@ Reporter.error(
 """
 import sys
 from typing import List
-from unittest import case
 
 from .diagnostic import Diagnostic
-from .span import Span
 from .codes import *
 
 
@@ -70,12 +68,13 @@ class Reporter:
                 return E02014
             case "E02015":
                 return E02015
+        return None
     # ---------- 便捷方法：快速添加上下文错误 ----------
     def error(self, code, msg, line, col):
         self.__add(Diagnostic(self.code_class(code), msg, self.file, line, col, self.source))
 
-    def warning(self, code, msg, file, line, col):
-        self.error(code, msg, file, line, col)
+    def warning(self, code, msg, line, col):
+        self.error(code, msg, line, col)
 
     # ---------- 运行时专用：发现致命错误立即退出 ----------
     def fatal(self, code, msg, line, col):

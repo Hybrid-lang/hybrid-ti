@@ -82,7 +82,6 @@ class Parser:
         self.led = {
             TokenType.PIPE_PIPE: self.led_pipe_pipe,        # ||
             TokenType.AMP_AMP: self.led_amp_amp,            # &&
-            TokenType.TILDE_TILDE: self.led_tilde_tilde,    # ~~
             TokenType.EQ_EQ: self.led_eq_eq,                # ==
             TokenType.BANG_EQ: self.led_bang_eq,            # !=
             TokenType.GT: self.led_gt,                      # >
@@ -125,6 +124,16 @@ class Parser:
 
         return token
 
+    # 跳过一行
+    def skip_line(self):
+        while True:
+            token = self.peek()
+
+            if token is None or token.type == TokenType.NEWLINE:
+                break
+
+            self.consume()
+
     # nud函数
     def nud_num(self):
         token = self.peek()
@@ -134,8 +143,6 @@ class Parser:
         else:
             return IntLit(token.line, token.col, token.value)
     def nud_lparen(self):
-        # TODO
-        print("memememememememememememememe")
         token = self.peek()
         self.consume()
         node = self.pratt_expr(0)
@@ -147,10 +154,8 @@ class Parser:
                 token.line,
                 token.col
             )
-            while self.consume() is not None and self.consume().type != TokenType.NEWLINE:
-                pass
+            self.skip_line()
         else:
-            # TODO
             self.consume()
         return node
     def nud_ident(self):
@@ -174,82 +179,77 @@ class Parser:
         return UnaryExpr(token.line, token.col, "~~", right)
 
     # led函数
-    def led_pipe_pipe(self, left):
+    def led_pipe_pipe(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "||", left, right)
-    def led_amp_amp(self, left):
+    def led_amp_amp(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "&&", left, right)
-    def led_tilde_tilde(self, left):
-        token = self.peek()
-        self.consume()
-        right = self.pratt_expr(self.lbp[token.type])
-        return BinExpr(token.line, token.col, "~~", left, right)
-    def led_eq_eq(self, left):
+    def led_eq_eq(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "==", left, right)
-    def led_bang_eq(self, left):
+    def led_bang_eq(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "!=", left, right)
-    def led_gt(self, left):
+    def led_gt(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, ">", left, right)
-    def led_lt(self, left):
+    def led_lt(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "<", left, right)
-    def led_gt_eq(self, left):
+    def led_gt_eq(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, ">=", left, right)
-    def led_lt_eq(self, left):
+    def led_lt_eq(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "<=", left, right)
-    def led_plus(self, left):
+    def led_plus(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "+", left, right)
-    def led_minus(self, left):
+    def led_minus(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "-", left, right)
-    def led_star(self, left):
+    def led_star(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "*", left, right)
-    def led_slash(self, left):
+    def led_slash(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "/", left, right)
-    def led_slash_slash(self, left):
+    def led_slash_slash(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "//", left, right)
-    def led_percent(self, left):
+    def led_percent(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type])
         return BinExpr(token.line, token.col, "%", left, right)
-    def led_star_star(self, left):
+    def led_star_star(self, left: AstNode):
         token = self.peek()
         self.consume()
         right = self.pratt_expr(self.lbp[token.type] - 1)
@@ -271,8 +271,7 @@ class Parser:
                 self.line,
                 self.col
             )
-            while self.consume() is not None and self.consume().type != TokenType.NEWLINE:
-                pass
+            self.skip_line()
             return None
 
         if self.peek() is None:
@@ -280,7 +279,9 @@ class Parser:
 
         # 当前运算符和上一个运算符进行绑定力的比拼
         while True:
-            if self.peek() is None or self.peek().type == TokenType.NEWLINE:
+            if (self.peek() is None or
+                self.peek().type == TokenType.NEWLINE or
+                self.peek().type == TokenType.RPAREN):
                 break
             elif self.peek().type in self.led:
                 if self.lbp[self.peek().type] > rbp:
@@ -295,9 +296,9 @@ class Parser:
                     self.line,
                     self.col
                 )
-                while self.consume() is not None and self.consume().type != TokenType.NEWLINE:
-                    pass
-                return None
+                self.skip_line()
+                break
+                # return None
         return left
 
     def parse_expr(self):
@@ -355,6 +356,7 @@ class Parser:
                     now.line,
                     now.col
                 )
+        return True
 
     def build_ast(self):
         types = ("int", "flt")
@@ -379,14 +381,14 @@ class Parser:
                     if nxt.type == TokenType.IDENT:
                         if nxt.value not in types:
                             name = nxt.value
-                            nnxt = self.peek()
+                            nxt_nxt = self.peek()
                             v = None
                             self.consume()
-                            if nnxt is None:
+                            if nxt_nxt is None:
                                 pass
-                            elif nnxt.type == TokenType.EQ:
+                            elif nxt_nxt.type == TokenType.EQ:
                                 v = self.parse_expr()
-                            elif nnxt.type == TokenType.NEWLINE:
+                            elif nxt_nxt.type == TokenType.NEWLINE:
                                 pass
                             else:
                                 while True:
